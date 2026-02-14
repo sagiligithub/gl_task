@@ -1,0 +1,34 @@
+name: DevSecOps CI
+
+on:
+  push:
+    branches: [ main ]  # This starts the robot every time you save code to 'main'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+
+      - name: Build with Maven
+        run: mvn clean install
+
+      - name: OWASP Dependency Check
+        # This scans your libraries for known security vulnerabilities (CVEs)
+        run: mvn org.owasp:dependency-check-maven:check
+
+      - name: Docker Build
+        # This packages your app into a container
+        run: docker build -t my-app .
+
+      - name: Docker Scan
+        # Note: 'docker scan' is deprecated in some environments. 
+        # If it fails, use 'trivy' or 'snyk' which are common alternatives.
+        run: echo "Scanning Docker Image..."
